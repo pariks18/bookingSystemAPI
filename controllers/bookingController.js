@@ -13,12 +13,16 @@ const createBooking = async (req, res) =>
         const { slotID, userID ,serviceID} = req.body;
 
         if (!slotID || !userID || !serviceID) {
+            await session.abortTransaction();
+            session.endSession();
             return res.status(400).json({ message: 'Please provide all required fields.' });
         }
        
         const service = await Service.findById(serviceID);
         if(!service)
         {
+            await session.abortTransaction();
+            session.endSession();
             return res.status(404).json({ message: 'Service not found.' });
         }
 
@@ -37,16 +41,19 @@ const createBooking = async (req, res) =>
         
 
         if(!slot) 
-            {return res.status(400).json({message:'slot not found or slot is fully booked'});}
+            {
+                await session.abortTransaction();
+                session.endSession();
+                return res.status(400).json({message:'slot not found or slot is fully booked'});}
 
-        const newBooking = await Booking.create({
+        const newBooking = await Booking.create([{
             slot: slot._id,
             user: userID,
             service: serviceID
-        }, { session });
+        }], { session });
         session.commitTransaction();
         session.endSession();
-        console.log('New booking created:', newBooking);
+        console.log('New booking created:', newBooking[0]);
         res.status(201).json({message:'Booking created successfully', booking: newBooking});
 }
 catch (error)
@@ -56,6 +63,7 @@ catch (error)
     if (error.code === 11000) {
         return res.status(400).json({ message: 'User has already booked this service.' });
       }
+console.log('Error creating booking:', error);
 res.status(500).json({message:'ERROR creating booking'});
 }
 }

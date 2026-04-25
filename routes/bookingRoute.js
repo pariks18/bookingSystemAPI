@@ -10,8 +10,8 @@ router.get('/allbookings', isAdmin, getAllBooking);
 router.post('/', createBooking);
 router.get('/user/:userId', getBookingByUser);
 
-router.get('/booking/:id', getBookingById);
-router.delete('/booking/:id', cancelBooking);
+router.get('/:id', getBookingById);
+router.delete('/:id', cancelBooking);
 
 
 export default router;
