@@ -37,7 +37,8 @@ Installation Steps
 -->Run the server
     npm start 
 
-
+-->Postman 
+    Upload the postman/BookingSystemAPI.postman_collection.json file in Postman
 
 -->API endpoints
   -->Create Service
